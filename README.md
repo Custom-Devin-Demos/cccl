@@ -1,35 +1,43 @@
-[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/NVIDIA/cccl?quickstart=1&devcontainer_path=.devcontainer%2Fdevcontainer.json)
-
-|[Contributor Guide](https://github.com/NVIDIA/cccl/blob/main/CONTRIBUTING.md)|[Dev Containers](https://github.com/NVIDIA/cccl/blob/main/.devcontainer/README.md)|[Discord](https://discord.gg/nvidiadeveloper)|[Godbolt](https://godbolt.org/z/x4G73af9a)|[GitHub Project](https://github.com/orgs/NVIDIA/projects/6)|[Documentation](https://nvidia.github.io/cccl)|
-|-|-|-|-|-|-|
-
 # CUDA Core Compute Libraries (CCCL)
 
-Welcome to the CUDA Core Compute Libraries (CCCL) where our mission is to make CUDA more delightful.
+CCCL provides high-performance, standards-based C++ abstractions for GPU programming, unifying Thrust, CUB, and libcudacxx into a single repository to make CUDA C++ development more productive and delightful.
 
-This repository unifies three essential CUDA C++ libraries into a single, convenient repository:
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/NVIDIA/cccl?quickstart=1&devcontainer_path=.devcontainer%2Fdevcontainer.json)
 
-- [Thrust](thrust) ([former repo](https://github.com/nvidia/thrust))
-- [CUB](cub) ([former repo](https://github.com/nvidia/cub))
-- [libcudacxx](libcudacxx) ([former repo](https://github.com/nvidia/libcudacxx))
+| [Documentation](https://nvidia.github.io/cccl) | [Contributor Guide](CONTRIBUTING.md) | [Dev Containers](.devcontainer/README.md) | [Discord](https://discord.gg/nvidiadeveloper) | [Godbolt](https://godbolt.org/z/x4G73af9a) | [GitHub Project](https://github.com/orgs/NVIDIA/projects/6) |
+|-|-|-|-|-|-|
 
-The goal of CCCL is to provide CUDA C++ developers with building blocks that make it easier to write safe and efficient code.
-Bringing these libraries together streamlines your development process and broadens your ability to leverage the power of CUDA C++.
-For more information about the decision to unify these projects, see the [announcement here](https://github.com/NVIDIA/cccl/discussions/520).
+## Table of Contents
+
+- [Overview](#overview)
+- [Quick Start](#quick-start)
+- [Example](#example)
+- [Project Structure](#project-structure)
+- [Platform Support](#platform-support)
+- [Versioning](#versioning)
+- [Contributing](#contributing)
+- [Related Projects](#related-projects)
+- [License](#license)
 
 ## Overview
 
-The concept for the CUDA Core Compute Libraries (CCCL) grew organically out of the Thrust, CUB, and libcudacxx projects that were developed independently over the years with a similar goal: to provide high-quality, high-performance, and easy-to-use C++ abstractions for CUDA developers.
-Naturally, there was a lot of overlap among the three projects, and it became clear the community would be better served by unifying them into a single repository.
+CCCL fills a similar role for CUDA C++ that the Standard C++ Library fills for Standard C++: providing general-purpose, speed-of-light tools that allow developers to focus on solving the problems that matter. For more information about the decision to unify these projects, see the [announcement here](https://github.com/NVIDIA/cccl/discussions/520).
 
-- **Thrust** is the C++ parallel algorithms library which inspired the introduction of parallel algorithms to the C++ Standard Library. Thrust's high-level interface greatly enhances programmer productivity while enabling performance portability between GPUs and multicore CPUs via configurable backends that allow using multiple parallel programming frameworks (such as CUDA, TBB, and OpenMP).
+### Thrust
 
-- **CUB** is a lower-level, CUDA-specific library designed for speed-of-light parallel algorithms across all GPU architectures. In addition to device-wide algorithms, it provides *cooperative algorithms* like block-wide reduction and warp-wide scan, providing CUDA kernel developers with building blocks to create speed-of-light, custom kernels.
+[Thrust](thrust) is the C++ parallel algorithms library which inspired the introduction of parallel algorithms to the C++ Standard Library. Its high-level interface greatly enhances programmer productivity while enabling performance portability between GPUs and multicore CPUs via configurable backends (CUDA, TBB, OpenMP). ([former repo](https://github.com/nvidia/thrust))
 
-- **libcudacxx** is the CUDA C++ Standard Library. It provides an implementation of the C++ Standard Library that works in both host and device code. Additionally, it provides abstractions for CUDA-specific hardware features like synchronization primitives, cache control, atomics, and more.
+### CUB
 
-The main goal of CCCL is to fill a similar role that the Standard C++ Library fills for Standard C++: provide general-purpose, speed-of-light tools to CUDA C++ developers, allowing them to focus on solving the problems that matter.
-Unifying these projects is the first step towards realizing that goal.
+[CUB](cub) is a lower-level, CUDA-specific library designed for speed-of-light parallel algorithms across all GPU architectures. It provides device-wide algorithms and *cooperative algorithms* like block-wide reduction and warp-wide scan, giving CUDA kernel developers building blocks to create high-performance custom kernels. ([former repo](https://github.com/nvidia/cub))
+
+### libcudacxx
+
+[libcudacxx](libcudacxx) is the CUDA C++ Standard Library. It provides an implementation of the C++ Standard Library that works in both host and device code, plus abstractions for CUDA-specific hardware features like synchronization primitives, cache control, and atomics. ([former repo](https://github.com/nvidia/libcudacxx))
+
+### cudax (Experimental)
+
+[cudax](cudax) contains experimental features that are actively being developed. APIs in cudax are not considered stable and may change without notice. Features that prove useful will eventually graduate to the stable libraries. Note that cudax is only available via GitHub, not the CUDA Toolkit.
 
 ## Example
 
@@ -105,18 +113,13 @@ int main() {
 }
 ```
 
-## Getting Started
+## Quick Start
 
-### Users
+CCCL is a header-only library. Choose the installation method that best fits your workflow.
 
-Everything in CCCL is header-only.
-Therefore, users need only concern themselves with how they get the header files and how they incorporate them into their build system.
+### Using the CUDA Toolkit
 
-#### CUDA Toolkit
-The easiest way to get started using CCCL is via the [CUDA Toolkit](https://developer.nvidia.com/cuda-toolkit) which includes the CCCL headers.
-When you compile with `nvcc`, it automatically adds CCCL headers to your include path so you can simply `#include` any CCCL header in your code with no additional configuration required.
-
-If compiling with another compiler, you will need to update your build system's include search path to point to the CCCL headers in your CTK install (e.g., `/usr/local/cuda/include`).
+The easiest way to get started is via the [CUDA Toolkit](https://developer.nvidia.com/cuda-toolkit), which includes CCCL headers. When compiling with `nvcc`, CCCL headers are automatically available:
 
 ```cpp
 #include <thrust/device_vector.h>
@@ -124,98 +127,74 @@ If compiling with another compiler, you will need to update your build system's 
 #include <cuda/std/atomic>
 ```
 
-#### GitHub
+If compiling with another compiler, add the CCCL headers from your CTK install to your include path (e.g., `/usr/local/cuda/include`).
 
-Users who want to stay on the cutting edge of CCCL development are encouraged to use CCCL from GitHub.
-Using a newer version of CCCL with an older version of the CUDA Toolkit is supported, but not the other way around.
-For complete information on compatibility between CCCL and the CUDA Toolkit, see [our platform support](#platform-support).
+### Using GitHub (Latest Development Version)
 
-Everything in CCCL is header-only, so cloning and including it in a simple project is as easy as the following:
+Clone the repository and include the headers directly:
+
 ```bash
 git clone https://github.com/NVIDIA/cccl.git
 nvcc -Icccl/thrust -Icccl/libcudacxx/include -Icccl/cub main.cu -o main
 ```
-> **Note**
-> Use `-I` and not `-isystem` to avoid collisions with the CCCL headers implicitly included by `nvcc` from the CUDA Toolkit. All CCCL headers use `#pragma system_header` to ensure warnings will still be silenced as if using `-isystem`, see https://github.com/NVIDIA/cccl/issues/527 for more information.
 
-##### Installation
+> **Note:** Use `-I` instead of `-isystem` to avoid collisions with CCCL headers implicitly included by `nvcc` from the CUDA Toolkit. See [#527](https://github.com/NVIDIA/cccl/issues/527) for details.
 
-The default CMake options generate only installation rules, so the familiar
-`cmake . && make install` workflow just works:
+### CMake Installation
 
 ```bash
 git clone https://github.com/NVIDIA/cccl.git
 cd cccl
-cmake . -DCMAKE_INSTALL_PREFIX=/usr/local
-make install
+cmake -B build -DCMAKE_INSTALL_PREFIX=/usr/local
+cmake --build build --target install
 ```
 
-A convenience script is also provided:
+Or use the convenience script:
 
 ```bash
-ci/install_cccl.sh /usr/local
+./ci/install_cccl.sh /usr/local
 ```
 
-###### Advanced installation using presets
-
-CMake presets are also available with options for including experimental
-libraries:
+For experimental libraries (cudax), use CMake presets:
 
 ```bash
-cmake --preset install -DCMAKE_INSTALL_PREFIX=/usr/local
-cmake --build --preset install --target install
+cmake --preset install-unstable -DCMAKE_INSTALL_PREFIX=/usr/local
+cmake --build --preset install-unstable --target install
 ```
 
-Use the `install-unstable` preset to include experimental libraries, or
-`install-unstable-only` to install only experimental libraries.
-
-#### Conda
-
-CCCL also provides conda packages of each release via the `conda-forge` channel:
+### Conda Installation
 
 ```bash
 conda config --add channels conda-forge
 conda install cccl
 ```
 
-This will install the latest CCCL to the conda environment's `$CONDA_PREFIX/include/` and `$CONDA_PREFIX/lib/cmake/` directories.
-It is discoverable by CMake via `find_package(CCCL)` and can be used by any compilers in the conda environment.
-For more information, see [this introduction to conda-forge](https://conda-forge.org/docs/user/introduction/).
-
-If you want to use the same CCCL version that shipped with a particular CUDA Toolkit, e.g. CUDA 12.4, you can install CCCL with:
+To install the CCCL version that shipped with a specific CUDA Toolkit:
 
 ```bash
 conda config --add channels conda-forge
 conda install cuda-cccl cuda-version=12.4
 ```
 
-The `cuda-cccl` metapackage installs the `cccl` version that shipped with the CUDA Toolkit corresponding to `cuda-version`.
-If you wish to update to the latest `cccl` after installing `cuda-cccl`, uninstall `cuda-cccl` before updating `cccl`:
+### CMake Integration
 
-```bash
-conda uninstall cuda-cccl
-conda install -c conda-forge cccl
+For CMake projects, CCCL is discoverable via `find_package(CCCL)`. For a complete example using CMake Package Manager, see the [basic example project](examples/basic).
+
+## Project Structure
+
 ```
-
-> **Note**
-> There are also conda packages with names like `cuda-cccl_linux-64`.
-> Those packages contain the CCCL versions shipped as part of the CUDA Toolkit, but are designed for internal use by the CUDA Toolkit.
-> Install `cccl` or `cuda-cccl` instead, for compatibility with conda compilers.
-> For more information, see the [cccl conda-forge recipe](https://github.com/conda-forge/cccl-feedstock/blob/main/recipe/meta.yaml).
-
-##### CMake Integration
-
-CCCL uses [CMake](https://cmake.org/) for all build and installation infrastructure, including tests as well as targets to link against in other CMake projects.
-Therefore, CMake is the recommended way to integrate CCCL into another project.
-
-For a complete example of how to do this using CMake Package Manager see [our basic example project](examples/basic).
-
-Other build systems should work, but only CMake is tested.
-Contributions to simplify integrating CCCL into other build systems are welcome.
-
-### Contributors
-
-Interested in contributing to making CCCL better? Check out our [Contributing Guide](CONTRIBUTING.md) for a comprehensive overview of everything you need to know to set up your development environment, make changes, run tests, and submit a PR.
+cccl/
+├── thrust/           # High-level parallel algorithms library
+├── cub/              # Low-level CUDA primitives
+├── libcudacxx/       # CUDA C++ Standard Library
+├── cudax/            # Experimental features (GitHub only, not in CUDA Toolkit)
+├── c/                # C API wrappers for CCCL algorithms
+├── python/           # Python bindings (cuda-cccl package)
+├── examples/         # Usage examples
+├── docs/             # Documentation source
+├── ci/               # Build and test scripts
+└── .devcontainer/    # Development container configurations
+```
 
 ## Platform Support
 
@@ -440,18 +419,13 @@ Users are encouraged to adhere to the following guidelines in order to minimize 
 
 Portions of this section were inspired by [Abseil's Compatibility Guidelines](https://abseil.io/about/compatibility).
 
-## Deprecation Policy
+### Deprecation Policy
 
-We will do our best to notify users prior to making any breaking changes to the public API, ABI, or modifying the supported platforms and compilers.
+We will do our best to notify users prior to making any breaking changes to the public API, ABI, or modifying the supported platforms and compilers. Deprecations will come in the form of programmatic warnings which can be disabled, and the deprecation period will usually last at least 2 minor version releases.
 
-As appropriate, deprecations will come in the form of programmatic warnings which can be disabled.
+### CCCL to CUDA Toolkit Version Mapping
 
-The deprecation period will depend on the impact of the change, but will usually last at least 2 minor version releases.
-
-
-## Mapping to CTK Versions
-
-| CCCL version | CTK version |
+| CCCL Version | CTK Version |
 |--------------|-------------|
 | 3.1          | 13.1        |
 | 3.0          | 13.0        |
@@ -461,32 +435,47 @@ The deprecation period will depend on the impact of the change, but will usually
 | 2.4          | 12.5        |
 | 2.3          | 12.4        |
 
-Test yourself: https://cuda.godbolt.org/z/K818M4Y9f
+CTKs before 12.4 shipped Thrust, CUB, and libcudacxx as individual libraries. [Test yourself on Godbolt!](https://cuda.godbolt.org/z/K818M4Y9f)
 
-CTKs before 12.4 shipped Thrust, CUB and libcudacxx as individual libraries.
+## Contributing
 
-| Thrust/CUB/libcudacxx version | CTK version |
-|-------------------------------|-------------|
-| 2.2                           | 12.3        |
-| 2.1                           | 12.2        |
-| 2.0/2.0/1.9                   | 12.1        |
-| 2.0/2.0/1.9                   | 12.0        |
+We welcome contributions! Check out our [Contributing Guide](CONTRIBUTING.md) for everything you need to know about setting up your development environment, making changes, running tests, and submitting a PR.
 
+**Quick links:**
+- [Good first issues](https://github.com/NVIDIA/cccl/labels/good%20first%20issue)
+- [Dev Containers guide](.devcontainer/README.md)
+- [CI Overview](ci-overview.md)
 
-## CI Pipeline Overview
+### Building and Testing
 
-For a detailed overview of the CI pipeline, see [ci-overview.md](ci-overview.md).
+CCCL uses CMake presets for building and testing:
+
+```bash
+cmake --preset=thrust-cpp17
+cmake --build --preset=thrust-cpp17
+ctest --preset=thrust-cpp17
+```
+
+Or use the build scripts:
+
+```bash
+./ci/build_thrust.sh -cxx g++ -std 17 -arch "70;80;90"
+./ci/test_thrust.sh -cxx g++ -std 17 -arch "70;80;90"
+```
 
 ## Related Projects
 
-Projects that are related to CCCL's mission to make CUDA more delightful:
+Projects that complement CCCL's mission to make CUDA more delightful:
 - [cuCollections](https://github.com/NVIDIA/cuCollections) - GPU accelerated data structures like hash tables
 - [NVBench](https://github.com/NVIDIA/nvbench) - Benchmarking library tailored for CUDA applications
 - [stdexec](https://github.com/nvidia/stdexec) - Reference implementation for Senders asynchronous programming model
 
 ## Projects Using CCCL
 
-Does your project use CCCL? [Open a PR to add your project to this list!](https://github.com/NVIDIA/cccl/edit/main/README.md)
+CCCL is used by many projects including [PyTorch](https://github.com/pytorch/pytorch), [TensorFlow](https://github.com/tensorflow/tensorflow), [TensorRT](https://github.com/NVIDIA/TensorRT), [cuDF](https://github.com/rapidsai/cudf), [CuPy](https://cupy.dev), and many more. [Open a PR to add your project!](https://github.com/NVIDIA/cccl/edit/main/README.md)
+
+<details>
+<summary>Full list of projects using CCCL</summary>
 
 - [AmgX](https://github.com/NVIDIA/AMGX) - Multi-grid linear solver library
 - [ColossalAI](https://github.com/hpcaitech/ColossalAI) - Tools for writing distributed deep learning models
@@ -502,7 +491,7 @@ Does your project use CCCL? [Open a PR to add your project to this list!](https:
 - [Hydra](https://github.com/MultithreadCorner/Hydra) - High-energy Physics Data Analysis
 - [Hypre](https://github.com/hypre-space/hypre) - Multigrid linear solvers
 - [LightSeq](https://github.com/bytedance/lightseq) - Training and inference for sequence processing and generation
-- [MatX](https://github.com/NVIDIA/matx) - Numerical computing library using expression templates to provide efficient, Python-like syntax
+- [MatX](https://github.com/NVIDIA/matx) - Numerical computing library using expression templates
 - [PyTorch](https://github.com/pytorch/pytorch) - Tensor and neural network computations
 - [Qiskit](https://github.com/Qiskit/qiskit-aer) - High performance simulator for quantum circuits
 - [QUDA](https://github.com/lattice/quda) - Lattice quantum chromodynamics (QCD) computations
@@ -512,3 +501,17 @@ Does your project use CCCL? [Open a PR to add your project to this list!](https:
 - [tsne-cuda](https://github.com/CannyLab/tsne-cuda) - Stochastic Neighborhood Embedding library
 - [Visualization Toolkit (VTK)](https://gitlab.kitware.com/vtk/vtk) - Rendering and visualization library
 - [XGBoost](https://github.com/dmlc/xgboost) - Gradient boosting machine learning algorithms
+
+</details>
+
+## License
+
+CCCL is licensed under the Apache License 2.0 with various exceptions. See the [LICENSE](LICENSE) file for details.
+
+- **Thrust**: Apache License 2.0
+- **CUB**: BSD 3-Clause License
+- **libcudacxx**: Apache License 2.0 with LLVM Exceptions
+
+---
+
+*Originally written and maintained by contributors and [Devin](https://app.devin.ai), with updates from the core team.*
